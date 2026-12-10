@@ -19,7 +19,7 @@
 @font-face { font-family: 'Archivo Black'; font-style: normal; font-weight: 400; font-display: swap; src: url(fonts/archivo-black-latin-400-normal.woff2) format('woff2'); }
 @font-face { font-family: 'Titan One'; font-style: normal; font-weight: 400; font-display: swap; src: url(fonts/titan-one-latin-400-normal.woff2) format('woff2'); }
 /* XMAS-LIGHTS (temporary): string of lights across the top. Switches itself off after 25 Dec 2026; delete this block, the xmas-lights JS block and #xmas to remove it earlier. */
-#xmas { position: absolute; top: 0; left: 0; width: 100%; height: 64px; z-index: 20; pointer-events: none; overflow: hidden; }
+#xmas { position: fixed; top: 0; left: 0; width: 100%; height: 64px; z-index: 20; pointer-events: none; overflow: hidden; }
 #xmas svg { display: block; width: 100%; height: 100%; }
 #xmas .wire { fill: none; stroke: #1b1b1b; stroke-width: 2.2; }
 #xmas .cap { fill: #2a2a2a; }
