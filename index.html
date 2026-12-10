@@ -91,8 +91,6 @@ body::before { content: ""; position: fixed; z-index: -1; top: 0; left: 0; width
 header { position: relative; isolation: isolate; z-index: 5; }
 /* Black top strip + two black panels with rounded bottom corners; photo shows between them */
 header::before { content: ""; position: absolute; z-index: -1; top: 0; height: 30px; left: calc(50% - 50vw); right: calc(50% - 50vw); background: #000; transition: height .2s ease; }
-/* once the page has scrolled, the black strip grows into a solid bar so text doesn't show through behind the logo and menu */
-header.stuck::before { height: 100%; }
 .brand::before { display: none; content: ""; position: absolute; z-index: -1; top: -100px; bottom: 0; left: -100vw; right: -52px; background: #000; border-radius: 0 0 22px 0; }
 nav { position: relative; margin-top: 32px; }
 
