@@ -92,10 +92,10 @@ nav { position: relative; margin-top: 32px; }
 .burger-label { font-family: var(--pixel); font-size: 1.45rem; line-height: 1; letter-spacing: 0.04em; padding-top: 2px; }
 .burger:hover, header.open .burger { color: var(--accent); }
 .burger:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
-.burger-ico line { transform-box: view-box; transform-origin: 20px 15px; transition: transform .2s ease, opacity .15s; }
-header.open .burger-ico .l1 { transform: translateY(10px) rotate(45deg); }
-header.open .burger-ico .l2 { opacity: 0; }
-header.open .burger-ico .l3 { transform: translateY(-10px) rotate(-45deg); }
+.burger-ico .cross { opacity: 0; }
+.burger-ico .bars, .burger-ico .cross { transition: opacity .12s; }
+header.open .burger-ico .bars { opacity: 0; }
+header.open .burger-ico .cross { opacity: 1; }
 .burger-ico .cap { transition: transform .06s linear; }
 .burger:active .burger-ico .cap, header.open .burger-ico .cap { transform: translateY(6px); } /* clicks straight down while pressed, and stays down while the menu is open */
 /* Dropdown: a compact panel under the burger that drops out, buttons staggering in */
@@ -308,7 +308,7 @@ html{background:#000}body{margin:0}img{max-width:100%}[hidden]{display:none!impo
     <div class="brand">
     <a class="mark" href="#top" aria-label="Indybox home"><img src="images/indybox-logo-3d-2.png?v=1" alt="indyBox" width="1000" height="316"></a>
     </div>
-    <button class="burger" id="burger" type="button" aria-label="Menu" aria-expanded="false" aria-controls="menu"><svg class='burger-ico' viewBox='0 0 40 30' width='40' height='30' aria-hidden='true'><g stroke='currentColor' stroke-width='5' stroke-linecap='round'><line class='l1' x1='4' y1='5' x2='36' y2='5'/><line class='l2' x1='4' y1='15' x2='36' y2='15'/><line class='l3' x1='4' y1='25' x2='36' y2='25'/></g></svg></button>
+    <button class="burger" id="burger" type="button" aria-label="Menu" aria-expanded="false" aria-controls="menu"><svg class='burger-ico' viewBox='0 0 40 30' width='40' height='30' aria-hidden='true'><g class='bars' stroke='currentColor' stroke-width='5' stroke-linecap='round'><line x1='4' y1='5' x2='36' y2='5'/><line x1='4' y1='15' x2='36' y2='15'/><line x1='4' y1='25' x2='36' y2='25'/></g><g class='cross' stroke='currentColor' stroke-width='5' stroke-linecap='round'><line x1='9' y1='3' x2='31' y2='27'/><line x1='31' y1='3' x2='9' y2='27'/></g></svg></button>
     <nav id="menu" aria-label="Sections">
       <a href="#story">Story</a>
       <a href="#venues">Venues</a>
@@ -482,10 +482,12 @@ html{background:#000}body{margin:0}img{max-width:100%}[hidden]{display:none!impo
   var menu = document.getElementById('menu');
   var timer = null;
   function set(open) { header.classList.toggle('open', open); b.setAttribute('aria-expanded', open ? 'true' : 'false'); }
-  function openNow() { clearTimeout(timer); set(true); }
-  function closeSoon() { clearTimeout(timer); timer = setTimeout(function () { set(false); }, 220); }
+  function openNow() { keepOpen(); set(true); }
+  function closeSoon() { if (timer) return; timer = setTimeout(function () { timer = null; set(false); }, 160); }
+  function keepOpen() { clearTimeout(timer); timer = null; }
   if (hoverMode) {
-    [b, menu].forEach(function (el) { el.addEventListener('mouseenter', openNow); el.addEventListener('mouseleave', closeSoon); });
+    b.addEventListener('mouseenter', openNow);
+    document.documentElement.addEventListener('mouseleave', closeSoon);
     b.addEventListener('click', function () { set(true); });
   } else {
     b.addEventListener('click', function () { set(!header.classList.contains('open')); });
@@ -493,11 +495,11 @@ html{background:#000}body{margin:0}img{max-width:100%}[hidden]{display:none!impo
   // With a mouse, the menu closes as soon as the pointer is away from the button and the menu buttons.
   document.addEventListener('pointermove', function (e) {
     if (e.pointerType !== 'mouse' || !header.classList.contains('open')) return;
-    var pad = 14, over = [b].concat([].slice.call(document.querySelectorAll('nav a'))).some(function (el) {
+    var pad = 10, over = [b].concat([].slice.call(document.querySelectorAll('nav a'))).some(function (el) {
       var r = el.getBoundingClientRect();
       return e.clientX >= r.left - pad && e.clientX <= r.right + pad && e.clientY >= r.top - pad && e.clientY <= r.bottom + pad;
     });
-    if (over) clearTimeout(timer); else closeSoon();
+    if (over) keepOpen(); else closeSoon();
   });
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape') set(false); });
   document.querySelectorAll('nav a').forEach(function (a) { a.addEventListener('click', function () { set(false); }); });
