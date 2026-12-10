@@ -19,10 +19,7 @@
 @font-face { font-family: 'Archivo Black'; font-style: normal; font-weight: 400; font-display: swap; src: url(fonts/archivo-black-latin-400-normal.woff2) format('woff2'); }
 @font-face { font-family: 'Titan One'; font-style: normal; font-weight: 400; font-display: swap; src: url(fonts/titan-one-latin-400-normal.woff2) format('woff2'); }
 /* XMAS-LIGHTS (temporary): string of lights across the top. Switches itself off after 25 Dec 2026; delete this block, the xmas-lights JS block and #xmas to remove it earlier. */
-#xmas { position: fixed; top: 0; left: 0; width: 100%; height: 44px; background: #000; z-index: 100; pointer-events: none; overflow: hidden; }
-html.xmas-on { --xm: 44px; }
-html.xmas-on .page { padding-top: var(--xm); }
-html.xmas-on .wrap { top: var(--xm); }
+#xmas { position: fixed; top: 0; left: 0; width: 100%; height: 64px; z-index: 9999; pointer-events: none; overflow: hidden; }
 #xmas svg { display: block; width: 100%; height: 100%; }
 #xmas .wire { fill: none; stroke: #1b1b1b; stroke-width: 2.2; }
 #xmas .cap { fill: #2a2a2a; }
@@ -30,7 +27,7 @@ html.xmas-on .wrap { top: var(--xm); }
 #xmas .bulb.p2 { animation-delay: -.8s; } #xmas .bulb.p3 { animation-delay: -1.6s; }
 @keyframes xm-twinkle { 0%, 100% { opacity: 1; } 50% { opacity: .35; } }
 @media (prefers-reduced-motion: reduce) { #xmas .bulb { animation: none; } }
-@media (max-width: 600px) { #xmas { height: 36px; } html.xmas-on { --xm: 36px; } }
+@media (max-width: 600px) { #xmas { height: 46px; } }
 </style>
 <style>
 /* Layout: one black column. Centred top bar (logo, then boxed nav buttons), wide-spaced serif caps headline, two photo tiles that jump to sections, plain system-font copy, tiny footer. Single dark look by choice. */
@@ -630,7 +627,6 @@ html{background:#000}body{margin:0}img{max-width:100%}[hidden]{display:none!impo
   var box = document.getElementById('xmas');
   if (!box) return;
   if (new Date() >= new Date(2026, 11, 26)) { box.remove(); return; }
-  document.documentElement.classList.add('xmas-on');
   var COLS = ['#ff3b3b', '#ffb020', '#38d66b', '#3fa7ff', '#ff6bd6'];
   function draw() {
     var W = box.clientWidth, H = box.clientHeight, small = W < 600;
