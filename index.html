@@ -18,13 +18,16 @@
 @font-face { font-family: 'Patua One'; font-style: normal; font-weight: 400; font-display: swap; src: url(fonts/patua-one-latin-400-normal.woff2) format('woff2'); }
 @font-face { font-family: 'Archivo Black'; font-style: normal; font-weight: 400; font-display: swap; src: url(fonts/archivo-black-latin-400-normal.woff2) format('woff2'); }
 @font-face { font-family: 'Titan One'; font-style: normal; font-weight: 400; font-display: swap; src: url(fonts/titan-one-latin-400-normal.woff2) format('woff2'); }
-/* XMAS-LIGHTS (temporary): string of lights across the top (Pixabay Content License artwork). Switches itself off after 25 Dec 2026; delete this block, the xmas-lights JS block and #xmas to remove it earlier. */
-#xmas { position: absolute; top: 0; left: 0; width: 100%; height: 110px; z-index: 20; pointer-events: none; overflow: hidden; display: flex; animation: xm-glow 3.2s ease-in-out infinite; }
-#xmas img { display: block; height: 100%; width: auto; flex: none; filter: drop-shadow(0 0 1px rgba(255,255,255,.55)) drop-shadow(0 0 6px rgba(255,200,120,.35)); }
-#xmas img.flip { transform: scaleX(-1); }
-@keyframes xm-glow { 0%, 100% { opacity: 1; } 50% { opacity: .72; } }
-@media (prefers-reduced-motion: reduce) { #xmas { animation: none; } }
-@media (max-width: 600px) { #xmas { height: 80px; } }
+/* XMAS-LIGHTS (temporary): string of lights across the top. Switches itself off after 25 Dec 2026; delete this block, the xmas-lights JS block and #xmas to remove it earlier. */
+#xmas { position: absolute; top: 0; left: 0; width: 100%; height: 64px; z-index: 20; pointer-events: none; overflow: hidden; }
+#xmas svg { display: block; width: 100%; height: 100%; }
+#xmas .wire { fill: none; stroke: #1b1b1b; stroke-width: 2.2; }
+#xmas .cap { fill: #2a2a2a; }
+#xmas .bulb { animation: xm-twinkle 2.4s ease-in-out infinite; }
+#xmas .bulb.p2 { animation-delay: -.8s; } #xmas .bulb.p3 { animation-delay: -1.6s; }
+@keyframes xm-twinkle { 0%, 100% { opacity: 1; } 50% { opacity: .35; } }
+@media (prefers-reduced-motion: reduce) { #xmas .bulb { animation: none; } }
+@media (max-width: 600px) { #xmas { height: 46px; } }
 </style>
 <style>
 /* Layout: one black column. Centred top bar (logo, then boxed nav buttons), wide-spaced serif caps headline, two photo tiles that jump to sections, plain system-font copy, tiny footer. Single dark look by choice. */
@@ -619,16 +622,28 @@ html{background:#000}body{margin:0}img{max-width:100%}[hidden]{display:none!impo
   window.addEventListener('scroll', check, { passive: true });
 })();
 
-// XMAS-LIGHTS (temporary): lays the string of lights across the top, every other piece mirrored so the ends join; does nothing after Christmas Day 2026.
+// XMAS-LIGHTS (temporary): draws the string of lights; does nothing after Christmas Day 2026.
 (function () {
   var box = document.getElementById('xmas');
   if (!box) return;
   if (new Date() >= new Date(2026, 11, 26)) { box.remove(); return; }
-  var ratio = 1200 / 223;
+  var COLS = ['#ff3b3b', '#ffb020', '#38d66b', '#3fa7ff', '#ff6bd6'];
   function draw() {
-    var W = box.clientWidth, H = box.clientHeight, n = Math.ceil(W / (H * ratio)) + 1, html = '';
-    for (var i = 0; i < n; i++) html += '<img src="images/xmas-lights.png?v=1" alt=""' + (i % 2 ? ' class="flip"' : '') + '>';
-    box.innerHTML = html;
+    var W = box.clientWidth, H = box.clientHeight, small = W < 600;
+    var swag = small ? 90 : 140, sag = small ? 12 : 18, y0 = 3;
+    var n = Math.ceil(W / swag), sw = W / n, out = '<svg viewBox="0 0 ' + W + ' ' + H + '" width="' + W + '" height="' + H + '">', bulbs = '', k = 0;
+    for (var i = 0; i < n; i++) {
+      var x0 = i * sw, x1 = x0 + sw, cx = x0 + sw / 2, cy = y0 + sag * 2;
+      out += '<path class="wire" d="M' + x0 + ' ' + y0 + ' Q' + cx + ' ' + cy + ' ' + x1 + ' ' + y0 + '"/>';
+      [0.2, 0.5, 0.8].forEach(function (t) {
+        var x = (1 - t) * (1 - t) * x0 + 2 * (1 - t) * t * cx + t * t * x1;
+        var y = (1 - t) * (1 - t) * y0 + 2 * (1 - t) * t * cy + t * t * y0;
+        var c = COLS[k % COLS.length], r = small ? 5 : 6.5;
+        bulbs += '<g class="bulb p' + (k % 3 + 1) + '"><rect class="cap" x="' + (x - 2.5) + '" y="' + (y - 1) + '" width="5" height="5" rx="1"/><ellipse cx="' + x + '" cy="' + (y + 4 + r) + '" rx="' + (r * .78) + '" ry="' + r + '" fill="' + c + '" style="filter: drop-shadow(0 0 6px ' + c + ')"/><ellipse cx="' + (x - r * .25) + '" cy="' + (y + 2 + r) + '" rx="' + (r * .2) + '" ry="' + (r * .35) + '" fill="#fff" opacity=".55"/></g>';
+        k++;
+      });
+    }
+    box.innerHTML = out + bulbs + '</svg>';
   }
   draw();
   var rt; window.addEventListener('resize', function () { clearTimeout(rt); rt = setTimeout(draw, 150); });
