@@ -65,6 +65,7 @@ header { display: flex; flex-wrap: wrap; align-items: flex-start; justify-conten
 .brand { position: relative; display: flex; flex-direction: column; align-items: flex-start; gap: 4px; padding-block: 16px 18px; }
 .mark { display: flex; align-items: center; width: min(200px, 60vw); height: 78px; line-height: 0; } /* fixed height keeps the logo box the same size as before */
 .mark img { display: block; width: 100%; height: auto; }
+@media (min-width: 901px) { .mark img { transform: translateY(14px); } }
 p.tagline { margin: 0; font-family: var(--pixel); font-size: 1rem; line-height: 1; letter-spacing: 0.02em; white-space: nowrap; }
 nav { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 18px; }
 nav a {
@@ -82,11 +83,11 @@ header { position: relative; isolation: isolate; z-index: 5; }
 header::before { content: ""; position: absolute; z-index: -1; top: 0; height: 30px; left: calc(50% - 50vw); right: calc(50% - 50vw); background: #000; transition: height .2s ease; }
 /* once the page has scrolled, the black strip grows into a solid bar so text doesn't show through behind the logo and menu */
 header.stuck::before { height: 100%; }
-.brand::before { content: ""; position: absolute; z-index: -1; top: -100px; bottom: 0; left: -100vw; right: -52px; background: #000; border-radius: 0 0 22px 0; }
+.brand::before { display: none; content: ""; position: absolute; z-index: -1; top: -100px; bottom: 0; left: -100vw; right: -52px; background: #000; border-radius: 0 0 22px 0; }
 nav { position: relative; margin-top: 32px; }
 
 /* Inside (concave) corners where the panels meet the top strip */
-.brand::after { content: ""; position: absolute; z-index: -1; top: 30px; left: calc(100% + 52px); width: 22px; height: 22px; background: radial-gradient(circle at 100% 100%, transparent 21px, #000 22px); }
+.brand::after { display: none; content: ""; position: absolute; z-index: -1; top: 30px; left: calc(100% + 52px); width: 22px; height: 22px; background: radial-gradient(circle at 100% 100%, transparent 21px, #000 22px); }
 .burger { display: flex; align-items: center; justify-content: center; gap: 12px; width: auto; height: 48px; margin-top: 44px; padding: 0 18px; background: transparent; color: var(--fg); border: 0; border-radius: 15px; cursor: pointer; transition: color .15s; }
 .burger-label { font-family: var(--pixel); font-size: 1.45rem; line-height: 1; letter-spacing: 0.04em; padding-top: 2px; }
 .burger:hover, header.open .burger { color: var(--accent); }
