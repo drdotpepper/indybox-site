@@ -304,9 +304,9 @@ ul.specs b { font-family: var(--pixel); font-weight: 400; font-size: 1.4rem; let
 
 /* Venues: text left, gallery below */
 #venues .row { justify-content: flex-start; display: grid; grid-template-columns: 1fr minmax(0, 1fr); gap: clamp(28px, 5vw, 80px); align-items: center; width: 100%; }
-#venues .body h2 { font-family: 'Rubik', 'Arial Black', Impact, sans-serif; font-style: italic; font-weight: 900; text-transform: uppercase; font-size: clamp(2.2rem, 5.4vw, 4.4rem); line-height: .95; letter-spacing: -.01em; margin: 0 0 .4em; text-align: left; }
+#venues .body h2, #devs .body h2 { font-family: 'Rubik', 'Arial Black', Impact, sans-serif; font-style: italic; font-weight: 900; text-transform: uppercase; font-size: clamp(2.2rem, 5.4vw, 4.4rem); line-height: .95; letter-spacing: -.01em; margin: 0 0 .4em; text-align: left; }
 #venues .v-pic { width: 100%; max-width: 520px; justify-self: end; aspect-ratio: 1; object-fit: cover; border-radius: 20px; box-shadow: 0 30px 60px rgba(0,0,0,.55); }
-@media (max-width: 760px) { #venues .row { grid-template-columns: 1fr; } #venues .body, #venues .body p { text-align: left; hyphens: none; -webkit-hyphens: none; } #venues .facts li { text-align: left; } #venues .v-pic { justify-self: center; max-width: 100%; } }
+@media (max-width: 760px) { #venues .row { grid-template-columns: 1fr; } #venues .body, #venues .body p, #devs .body, #devs .body p { text-align: left; hyphens: none; -webkit-hyphens: none; } #venues .facts li { text-align: left; } #venues .v-pic { justify-self: center; max-width: 100%; } }
 #venues .row .body { max-width: 40rem; }
 
 /* At home: big text left, full-bleed close-up on the right */
@@ -404,10 +404,10 @@ ul.specs b { font-family: var(--pixel); font-weight: 400; font-size: 1.4rem; let
     </section>
 
     <section id="devs">
-      <h2>For devs</h2>
       <div class="row">
       <picture class="art art-pc"><img src="images/retro-pc.webp" width="900" height="850" alt="A retro beige PC running an indie game" loading="lazy"></picture>
       <div class="body">
+        <h2>For devs</h2>
         <p>Make games? We want yours on the cabinets. Players find them out in the real world, with no store page to scroll past and nothing to download.</p>
         <p>We agree licensing with you before any game goes on a cabinet, and you decide whether it stays. Email us a link and a line about your game.</p>
         <p><b>Join the community.</b> Indybox is a growing group of indie developers whose games get played in real venues. Join to hear when new cabinets go live, get your game in the rotation, and meet other devs doing the same.</p>
