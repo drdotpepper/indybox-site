@@ -286,6 +286,14 @@ section > h2 { position: static; margin: 0; padding: 0; background: none; border
 .burger::before, .burger::after { display: none; }
 @media (min-width: 901px) { nav { right: 92px; } }
 footer { margin: 0; }
+/* Buttons: same lettering as the headings (Rubik italic caps), rounded */
+.btn, .btn.primary, .btn.ghost { display: inline-flex; align-items: center; gap: 10px; font-family: 'Rubik', 'Arial Black', Impact, sans-serif; font-style: italic; font-weight: 900; text-transform: uppercase; font-size: 1.25rem; letter-spacing: 0; line-height: 1; border-radius: 14px; text-decoration: none; text-shadow: none; }
+.btn.primary { padding: 19px 26px; border: 2px solid #ff8a14; }
+.btn.ghost { padding: 17px 24px; border: 2px solid #fff; color: #fff; text-decoration: none; }
+.btn.ghost:hover { background: #fff; color: #000; }
+.btn .ig { flex: none; }
+@media (max-width: 600px) { .btn.primary { font-size: 1.1rem; padding: 17px 20px; } .btn.ghost { font-size: 1.1rem; padding: 15px 18px; } }
+
 .g-item { box-shadow: none; }
 .art-photo img { box-shadow: none; }
 
@@ -413,7 +421,7 @@ ul.specs b { font-family: var(--pixel); font-weight: 400; font-size: 1.4rem; let
         <p><b>Join the community.</b> Indybox is a growing group of indie developers whose games get played in real venues. Join to hear when new cabinets go live, get your game in the rotation, and meet other devs doing the same.</p>
         <div class="actions">
           <a class="btn primary" id="joinbtn" href="#contact">Join the community</a>
-          <a class="btn ghost" href="https://www.instagram.com/indyboxgames/" target="_blank" rel="noopener">Instagram</a>
+          <a class="btn ghost" href="https://www.instagram.com/indyboxgames/" target="_blank" rel="noopener"><svg class="ig" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5.5"/><circle cx="12" cy="12" r="4.2"/><circle cx="17.4" cy="6.6" r=".6" fill="currentColor"/></svg>Instagram</a>
         </div>
       </div>
       </div>
@@ -434,7 +442,7 @@ ul.specs b { font-family: var(--pixel); font-weight: 400; font-size: 1.4rem; let
         <p>Got a venue with a spare corner and people who like a good time? Drop us a line at the address at the bottom of this page, or find us on Instagram.</p>
         <div class="actions">
           <a class="btn primary" id="mailbtn" href="#contact">Email us</a>
-          <a class="btn ghost" href="https://www.instagram.com/indyboxgames/" target="_blank" rel="noopener">Instagram</a>
+          <a class="btn ghost" href="https://www.instagram.com/indyboxgames/" target="_blank" rel="noopener"><svg class="ig" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5.5"/><circle cx="12" cy="12" r="4.2"/><circle cx="17.4" cy="6.6" r=".6" fill="currentColor"/></svg>Instagram</a>
         </div>
       </div>
     </section>
