@@ -94,7 +94,6 @@ header::before { content: ""; position: absolute; z-index: -1; top: 0; height: 3
 .brand::before { display: none; content: ""; position: absolute; z-index: -1; top: -100px; bottom: 0; left: -100vw; right: -52px; background: #000; border-radius: 0 0 22px 0; }
 nav { position: relative; margin-top: 32px; }
 
-/* Inside (concave) corners where the panels meet the top strip */
 .brand::after { display: none; content: ""; position: absolute; z-index: -1; top: 30px; left: calc(100% + 52px); width: 22px; height: 22px; background: radial-gradient(circle at 100% 100%, transparent 21px, #000 22px); }
 .burger { display: flex; align-items: center; justify-content: center; gap: 12px; width: auto; height: 48px; margin-top: 44px; padding: 0 18px; background: transparent; color: var(--fg); border: 0; border-radius: 15px; cursor: pointer; transition: color .15s; }
 .burger-label { font-family: var(--pixel); font-size: 1.45rem; line-height: 1; letter-spacing: 0.04em; padding-top: 2px; }
@@ -189,42 +188,10 @@ h1 .amp { font-weight: inherit; }
 .tile:hover .cap { border-bottom-color: var(--fg); }
 
 /* sections */
-/* Windows: the hero and each section are windows in a black frame, like frames on a film reel. There is one fixed backdrop
-   behind the whole page; each window paints a huge black shadow around itself (::after), cropped to half the gap above and
-   below, so the black of neighbouring windows meets in the middle and only the windows show the photo. */
 .hero, section { position: relative; isolation: isolate; margin-inline: calc(var(--pillar) - 20px); padding-inline: max(28px, calc((100% - 1175px) / 2 - var(--pillar) + 20px)); }
-.hero::after, section::after { content: ""; position: absolute; z-index: 2; inset: 0; border-radius: var(--wr); box-shadow: 0 0 0 100vmax #000; clip-path: inset(-22px -100vmax -22px -100vmax); pointer-events: none; }
-/* Section windows are dimmed a little more than the hero, so body text stays easy to read */
-/* Section titles hang from the top edge of their window in a black tab, with small curved joins where the tab meets the frame */
-section > h2::before, section > h2::after { content: ""; position: absolute; top: 0; width: 22px; height: 22px; }
-section > h2::before { right: 100%; background: radial-gradient(circle at 0 100%, transparent 21px, #000 22px); }
-section > h2::after { left: 100%; background: radial-gradient(circle at 100% 100%, transparent 21px, #000 22px); }
-@media (max-width: 600px) { section > h2 { padding: 12px 28px 10px; } }
-/* Each section window also gets a wash of colour picked from the photo (purples and yellows). --tint-a is how strong it is. */
-section { --tint-a: 0.20; }
-/* Story: one photo, one line, three tiles */
-#story .row .body, #story .row .body p { text-align: left; }
-#story .row .body p { font-size: clamp(1.7rem, 3.2vw, 2.6rem); line-height: 1.12; }
-#story .row .body p.more { font-size: clamp(1.1rem, 1.6vw, 1.35rem); line-height: 1.3; margin-top: 18px; }
-#story .art-photo { width: clamp(280px, 44vw, 560px); }
-ul.tiles { list-style: none; display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; width: 100%; max-width: 900px; margin: 36px 0 0; padding: 0; }
-ul.tiles li { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 20px 14px 18px; background: rgba(0,0,0,.55); border-radius: 15px; text-align: center; text-shadow: none; }
-ul.tiles svg { margin-bottom: 8px; }
-ul.tiles b { font-family: 'Patua One', sans-serif; font-weight: 400; font-size: 1.35rem; line-height: 1.1; color: #fff; }
-ul.tiles span { font-size: 1.05rem; color: #cfcfcf; }
-@media (max-width: 760px) { #story .row .body, #story .row .body p { text-align: center; } ul.tiles { grid-template-columns: 1fr; gap: 10px; } ul.tiles li { flex-direction: row; justify-content: flex-start; text-align: left; gap: 14px; padding: 14px 18px; flex-wrap: wrap; } ul.tiles svg { margin: 0; flex: 0 0 auto; } ul.tiles b { font-size: 1.2rem; } ul.tiles li { display: grid; grid-template-columns: 44px 1fr; column-gap: 14px; row-gap: 0; align-items: center; } ul.tiles svg { grid-row: 1 / 3; } }
-#story .body p:first-child { font-size: clamp(1.5rem, 2.6vw, 2rem); line-height: 1.2; }
-#story { --tint: 123, 63, 228; }
-#venues { --tint: 255, 196, 40; }
-#devs { --tint: 90, 80, 255; }
-#at-home { --tint: 255, 150, 30; }
-#enquire { --tint: 180, 60, 220; }
-section::before { content: ""; position: absolute; z-index: -1; inset: 0; border-radius: var(--wr); background: rgba(0,0,0,0.50); } /* flat 50% black over the photo; no colour wash */
 section { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 18px; margin-top: 40px; padding-block: 44px 52px; scroll-margin-top: 64px; }
 main { margin-top: calc(-1 * var(--ov)); }
 .hero { margin-top: 0; padding-block: calc(140px + var(--h1fs) + var(--ov)) clamp(100px, 9vw, 135px); }
-/* Desktop: the first window starts under the thin black strip, so the logo box overlaps its top-left corner */
-@media (min-width: 901px) { :root { --ov: 82px; } }
 section > h2 { position: relative; z-index: 3; min-width: 0; margin: -44px 0 14px; padding: 16px 44px 14px; background: #000; border-radius: 0 0 26px 26px; font-family: 'Rubik', 'Arial Black', Impact, sans-serif; font-style: italic; font-weight: 900; text-transform: uppercase; font-size: clamp(1.9rem, 8vw, 3.2rem); letter-spacing: 0; line-height: 1.05; }
 .row { display: flex; align-items: center; justify-content: center; gap: clamp(28px, 6vw, 80px); width: 100%; }
 .row .body { flex: 1 1 0; max-width: 32rem; }
@@ -302,6 +269,56 @@ html{background:#000}body{margin:0}img{max-width:100%}[hidden]{display:none!impo
 @media (prefers-reduced-motion: reduce) { nav a { transform: none !important; } }
 /* Soft black glow behind body text so it stays readable over the photo */
 .intro p, section h2, section p, ul.facts li, .email, footer { text-shadow: 0 1px 2px rgba(0,0,0,.85), 0 0 14px rgba(0,0,0,.45); }
+
+/* ===== Frameless layout: no black film-reel borders. Full-width sections, each with its own background. ===== */
+:root { --ov: var(--hh, 112px); }
+body { padding-inline: 0; }
+body::before { display: none; }
+header::before { display: none; }
+main { margin-top: calc(-1 * var(--ov)); }
+.hero, section { margin-inline: 0; padding-inline: max(20px, calc((100% - 1175px) / 2)); }
+.hero { margin-top: 0; background: linear-gradient(rgba(0,0,0,.5), rgba(0,0,0,.45) 55%, #000 100%), #000 url(images/taproom.jpg?v=4) center / cover no-repeat; }
+section { margin-top: 0; padding-block: clamp(64px, 8vw, 120px); gap: 22px; scroll-margin-top: 90px; border-top: 1px solid #1a1a19; }
+section > h2 { position: static; margin: 0; padding: 0; background: none; border-radius: 0; align-self: flex-start; text-align: left; font-size: clamp(2.2rem, 5.4vw, 4.4rem); line-height: .95; letter-spacing: -.01em; }
+#venues, #devs { text-align: left; }
+.art img { filter: none; }
+.burger { position: relative; height: 48px; margin-top: 30px; padding: 0 18px; background: transparent; border-radius: 15px; }
+.burger::before, .burger::after { display: none; }
+@media (min-width: 901px) { nav { right: 92px; } }
+footer { margin: 0; }
+.g-item { box-shadow: none; }
+.art-photo img { box-shadow: none; }
+
+/* Story: the cabinet at full height on the left, big line and spec sheet on the right */
+#story { display: grid; grid-template-columns: minmax(240px, 5fr) 7fr; gap: clamp(28px, 6vw, 100px); align-items: center; text-align: left; background: radial-gradient(ellipse at 22% 55%, #2a1405 0%, #000 62%); }
+#story .art-box { width: 100%; }
+#story .art-box img { width: min(100%, 480px); margin-inline: auto; filter: drop-shadow(0 30px 40px rgba(0,0,0,.65)); }
+#story h2 { font-family: var(--pixel); font-style: normal; font-weight: 400; text-transform: lowercase; font-size: 1.6rem; letter-spacing: .04em; line-height: 1; color: var(--accent); margin: 0 0 14px; text-shadow: none; }
+#story p.big { font-family: 'Rubik', 'Arial Black', Impact, sans-serif; font-style: italic; font-weight: 900; font-size: clamp(2rem, 4.8vw, 4.4rem); line-height: .98; letter-spacing: -.02em; margin: 0 0 .35em; text-shadow: none; }
+#story p.more { font-size: clamp(1.1rem, 1.5vw, 1.35rem); line-height: 1.35; color: #b9b4ac; max-width: 46ch; margin: 0 0 clamp(24px, 3vw, 44px); }
+ul.specs { list-style: none; margin: 0; padding: 0; border-top: 1px solid rgba(255,255,255,.18); }
+ul.specs li { display: grid; grid-template-columns: 9ch 1fr; gap: 18px; align-items: baseline; padding: 16px 0 14px; border-bottom: 1px solid rgba(255,255,255,.18); font-size: clamp(1.1rem, 1.5vw, 1.4rem); line-height: 1.25; text-shadow: none; }
+ul.specs b { font-family: var(--pixel); font-weight: 400; font-size: 1.4rem; letter-spacing: .04em; color: var(--accent); }
+@media (max-width: 800px) { #story { grid-template-columns: 1fr; } #story .art-box img { width: min(62%, 300px); } }
+@media (max-width: 760px) { #story p, ul.specs li { text-align: left; hyphens: none; -webkit-hyphens: none; } #story p.big { font-size: clamp(1.9rem, 9vw, 3rem); } }
+
+/* Venues: text left, gallery below */
+#venues .row { justify-content: flex-start; }
+#venues .row .body { max-width: 40rem; }
+
+/* At home: big text left, full-bleed close-up on the right */
+#at-home { display: grid; grid-template-columns: 1fr 1fr; gap: 0; padding: 0; align-items: stretch; text-align: left; background: #120a03; }
+#at-home .home-txt { display: flex; flex-direction: column; gap: 18px; justify-content: center; align-items: flex-start; padding: clamp(48px, 7vw, 110px) clamp(24px, 4vw, 64px) clamp(48px, 7vw, 110px) max(20px, calc((100vw - 1175px) / 2)); }
+#at-home h2 { font-family: var(--pixel); font-style: normal; font-weight: 400; text-transform: lowercase; font-size: 1.6rem; letter-spacing: .04em; line-height: 1; color: var(--accent); margin: 0; text-shadow: none; }
+#at-home p.big { font-family: 'Rubik', 'Arial Black', Impact, sans-serif; font-style: italic; font-weight: 900; text-transform: uppercase; font-size: clamp(2.3rem, 5.2vw, 4.8rem); line-height: .95; letter-spacing: -.01em; margin: 0; text-shadow: 0 4px 0 rgba(0,0,0,.5); }
+#at-home p:not(.big) { font-size: clamp(1.1rem, 1.5vw, 1.35rem); line-height: 1.35; color: #b9b4ac; max-width: 38ch; margin: 0; }
+#at-home .home-pic { min-height: 440px; background: url(images/gallery/4.webp?v=4) center / cover no-repeat; }
+@media (max-width: 800px) { #at-home { grid-template-columns: 1fr; } #at-home .home-pic { order: -1; min-height: 260px; } #at-home .home-txt { padding: 40px 20px 56px; } #at-home p { text-align: left; hyphens: none; } }
+#enquire { align-items: flex-start; text-align: left; }
+#enquire .actions { justify-content: flex-start; }
+#enquire .body { max-width: 40rem; }
+@media (max-width: 760px) { #enquire p { text-align: left; hyphens: none; } }
+@media (max-width: 1215px) { .wrap { padding-inline: 20px; box-sizing: border-box; } }
 </style>
 <link rel="icon" href="favicon.svg?v=2" type="image/svg+xml">
 <link rel="icon" href="favicon.ico?v=2" sizes="48x48">
@@ -336,25 +353,24 @@ html{background:#000}body{margin:0}img{max-width:100%}[hidden]{display:none!impo
     </div>
 
     <section id="story">
-      <h2>Story</h2>
-      <div class="row">
-        <picture class="art art-photo"><img src="images/gallery/3-t.webp?v=6" width="800" height="601" alt="A player at an Indybox cabinet in a venue" loading="lazy"></picture>
-        <div class="body">
-          <p>Games are better when you play them standing next to someone.</p>
-          <p class="more">Indybox started with a simple thought: there are loads of brilliant small games hardly anyone gets to play, and loads of venues with a spare corner. So we bring the two together. Every cabinet is built by hand in East London and dressed in your venue's own branding, and every game on it is there with its developer's blessing.</p>
-        </div>
+      <div class="art art-box"><img src="images/cab-full-2.webp" width="533" height="1142" alt="An Indybox cabinet wrapped in a venue's own artwork" loading="lazy"></div>
+      <div class="box-txt">
+        <h2>Story</h2>
+        <p class="big">Games are better when you play them standing next to someone.</p>
+        <p class="more">Indybox started with a simple thought: there are loads of brilliant small games hardly anyone gets to play, and loads of venues with a spare corner. So we bring the two together. Every cabinet is built by hand in East London and dressed in your venue's own branding, and every game on it is there with its developer's blessing.</p>
+        <ul class="specs">
+          <li><b>play</b><span>Free to play. No coins, no cash to empty.</span></li>
+          <li><b>games</b><span>Independent games, a new batch every month.</span></li>
+          <li><b>updates</b><span>Sent over the air. No visits needed.</span></li>
+          <li><b>look</b><span>Built and wrapped to match your venue.</span></li>
+          <li><b>setup</b><span>We install it and look after it.</span></li>
+        </ul>
       </div>
-      <ul class="tiles">
-        <li><svg viewBox="0 0 48 48" width="44" height="44" fill="none" stroke="#ff8a14" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="24" cy="15" r="7"/><path d="M24 22v10M10 40h28M14 40l3-8h14l3 8"/></svg><b>Free to play</b><span>No coins, ever</span></li>
-        <li><svg viewBox="0 0 48 48" width="44" height="44" fill="none" stroke="#ff8a14" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="7" y="10" width="34" height="30" rx="5"/><path d="M7 20h34M16 6v8M32 6v8M18 30l4 4 8-8"/></svg><b>New games monthly</b><span>Sent over the air</span></li>
-        <li><svg viewBox="0 0 48 48" width="44" height="44" fill="none" stroke="#ff8a14" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 14l14-8 14 8v20l-14 8-14-8z"/><path d="M10 14l14 8 14-8M24 22v20"/></svg><b>Made for your venue</b><span>Your name, your art</span></li>
-      </ul>
     </section>
 
     <section id="venues">
       <h2>For venues</h2>
       <div class="row">
-      <picture class="art art-cab"><img src="images/cab-full-2.webp" width="533" height="1142" alt="An Indybox cabinet wrapped in a venue's own artwork" loading="lazy"></picture>
       <div class="body">
         <p>We build the cabinet, wrap it in graphics to suit your place and rent it to you by the month. It sits in your venue loaded with games from independent developers.</p>
         <p>Customers play for free. No coins, no cash to empty. The developers get their game in front of real players, and your regulars get something to stand around and argue over.</p>
@@ -401,17 +417,13 @@ html{background:#000}body{margin:0}img{max-width:100%}[hidden]{display:none!impo
     </section>
 
     <section id="at-home">
-      <h2>At home</h2>
-      <div class="row">
-      <div class="body">
-        <p>Want one for the games room? Choose the look and the games. We build the cabinet and print the graphics ourselves in East London.</p>
-        <p>Tell us what you have in mind and we will tell you what is possible.</p>
-        <div class="actions">
-          <a class="btn primary" id="homebtn" href="#contact">Tell us what you want</a>
-        </div>
+      <div class="home-txt">
+        <h2>At home</h2>
+        <p class="big">Want one for the games room?</p>
+        <p>Choose the look and the games. We build the cabinet and print the graphics ourselves in East London. Tell us what you have in mind and we will tell you what is possible.</p>
+        <div class="actions"><a class="btn primary" id="homebtn" href="#contact">Tell us what you want</a></div>
       </div>
-      <picture class="art art-photo"><img src="images/gallery/4-t.webp?v=4" width="800" height="601" alt="Close-up of the cabinet's screen and joysticks" loading="lazy"></picture>
-      </div>
+      <div class="home-pic" role="img" aria-label="Close-up of the cabinet's screen and joysticks"></div>
     </section>
 
     <section id="enquire">
@@ -432,6 +444,15 @@ html{background:#000}body{margin:0}img{max-width:100%}[hidden]{display:none!impo
   </footer>
 </div>
 
+<script>
+// Keeps the hero tucked under the header, whatever size the logo is at this screen width.
+(function () {
+  var w = document.querySelector('.wrap'); if (!w) return;
+  function set() { document.documentElement.style.setProperty('--hh', w.offsetHeight + 'px'); }
+  set(); window.addEventListener('resize', set); window.addEventListener('load', set);
+  if (window.ResizeObserver) new ResizeObserver(set).observe(w);
+})();
+</script>
 <script>
 // Fix the backdrop height once, so the address bar showing/hiding while scrolling never resizes it.
 (function () {
