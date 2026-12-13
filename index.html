@@ -20,6 +20,9 @@
 @font-face { font-family: 'Titan One'; font-style: normal; font-weight: 400; font-display: swap; src: url(fonts/titan-one-latin-400-normal.woff2) format('woff2'); }
 /* XMAS-LIGHTS (temporary): string of lights across the top. Switches itself off after 25 Dec 2026; delete this block, the xmas-lights JS block and #xmas to remove it earlier. */
 #xmas { position: fixed; top: 0; left: 0; width: 100%; height: 64px; z-index: 9999; pointer-events: none; overflow: hidden; }
+#snowbtn { position: fixed; left: 14px; bottom: calc(14px + env(safe-area-inset-bottom)); z-index: 9998; font: italic 900 .8rem 'Rubik', 'Arial Black', Impact, sans-serif; text-transform: uppercase; color: #fff; background: rgba(0,0,0,.55); border: 1.5px solid rgba(255,255,255,.7); border-radius: 12px; padding: 10px 14px; cursor: pointer; -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
+#snowbtn::before { content: '\2744  '; }
+@media (hover: hover) and (pointer: fine) { #snowbtn { display: none; } }
 #snow { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 9998; pointer-events: none; }
 #xmas svg { display: block; width: 100%; height: 100%; }
 #xmas .wire { fill: none; stroke: #1b1b1b; stroke-width: 2.2; }
@@ -672,7 +675,44 @@ ul.specs b { font-family: var(--pixel); font-weight: 400; font-size: 1.4rem; let
     var z = r < .6 ? 0 : r < .9 ? 1 : 2;           // far / mid / near
     return { x: Math.random() * w, y: anywhere ? Math.random() * h : -10, z: z,
       r: [1.3, 2.2, 3.4][z] * (.8 + Math.random() * .5), v: [28, 48, 75][z] * (.8 + Math.random() * .4),
-      a: [.45, .7, .9][z], ph: Math.random() * 6.28, sw: 8 + Math.random() * 18 };
+      a: [.45, .7, .9][z], ph: Math.random() * 6.28, sw: 8 + Math.random() * 18, bx: 0, by: 0 };
+  }
+  // Snow-globe shake: flakes get thrown about when the phone is shaken, then settle again.
+  function kick(e) {
+    var power = Math.min(1000, e * 24), dep = [.7, 1, 1.4];
+    for (var i = 0; i < flakes.length; i++) {
+      var f = flakes[i], k = power * dep[f.z];
+      f.bx += (Math.random() - .5) * 2 * k;
+      f.by += (Math.random() * -1.1 + .15) * k;
+    }
+    var extra = 0; for (var j = 0; j < flakes.length; j++) if (flakes[j].extra) extra++;
+    if (extra < 90) for (var n = 0; n < 30; n++) {
+      var g = make(true); g.extra = true; g.bx = (Math.random() - .5) * power * 1.6; g.by = -Math.random() * power; flakes.push(g);
+    }
+  }
+  var px = null, py = 0, pz = 0, lastKick = 0;
+  function onMotion(ev) {
+    var a = ev.accelerationIncludingGravity; if (!a || a.x == null) return;
+    if (btn) { btn.remove(); btn = null; }
+    if (px !== null) {
+      var d = Math.sqrt((a.x - px) * (a.x - px) + (a.y - py) * (a.y - py) + (a.z - pz) * (a.z - pz));
+      var now = performance.now();
+      if (d > 14 && now - lastKick > 90) { lastKick = now; kick(d); }
+    }
+    px = a.x; py = a.y; pz = a.z;
+  }
+  var DM = window.DeviceMotionEvent, btn = null;
+  if (DM && ('ontouchstart' in window)) {
+    window.addEventListener('devicemotion', onMotion);          // Android etc: works straight away
+    if (typeof DM.requestPermission === 'function') {
+      // iPhone/iPad need a tap to allow motion, so show a small button until motion data starts arriving.
+      btn = document.createElement('button');
+      btn.id = 'snowbtn'; btn.type = 'button'; btn.textContent = 'Shake the snow';
+      btn.addEventListener('click', function () {
+        DM.requestPermission().then(function (r) { if (r === 'granted') window.addEventListener('devicemotion', onMotion); if (btn) { btn.remove(); btn = null; } }).catch(function () { if (btn) { btn.remove(); btn = null; } });
+      });
+      document.body.appendChild(btn);
+    }
   }
   var last = 0;
   function frame(ts) {
@@ -681,8 +721,9 @@ ul.specs b { font-family: var(--pixel); font-weight: 400; font-size: 1.4rem; let
     ctx.clearRect(0, 0, w, h);
     for (var i = 0; i < flakes.length; i++) {
       var f = flakes[i];
-      f.y += f.v * dt; f.x += Math.sin(t * .8 + f.ph) * f.sw * dt;
-      if (f.y > h + 10) { flakes[i] = f = make(false); }
+      var damp = Math.exp(-dt * 1.15); f.bx *= damp; f.by *= damp;
+      f.y += (f.v + f.by) * dt; f.x += (Math.sin(t * .8 + f.ph) * f.sw + f.bx) * dt;
+      if (f.y > h + 10 || (f.y < -h && f.by < 0)) { if (f.extra) { flakes.splice(i, 1); i--; continue; } flakes[i] = f = make(false); }
       if (f.x < -10) f.x = w + 10; else if (f.x > w + 10) f.x = -10;
       ctx.globalAlpha = f.a; ctx.fillStyle = '#fff';
       ctx.beginPath(); ctx.arc(f.x, f.y, f.r, 0, 6.2832); ctx.fill();
