@@ -20,6 +20,7 @@
 @font-face { font-family: 'Titan One'; font-style: normal; font-weight: 400; font-display: swap; src: url(fonts/titan-one-latin-400-normal.woff2) format('woff2'); }
 /* XMAS-LIGHTS (temporary): string of lights across the top. Switches itself off after 25 Dec 2026; delete this block, the xmas-lights JS block and #xmas to remove it earlier. */
 #xmas { position: fixed; top: 0; left: 0; width: 100%; height: 64px; z-index: 9999; pointer-events: none; overflow: hidden; }
+#snow { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 9998; pointer-events: none; }
 #xmas svg { display: block; width: 100%; height: 100%; }
 #xmas .wire { fill: none; stroke: #1b1b1b; stroke-width: 2.2; }
 #xmas .cap { fill: #2a2a2a; }
@@ -339,6 +340,7 @@ ul.specs b { font-family: var(--pixel); font-weight: 400; font-size: 1.4rem; let
 <body>
 
 <div id="xmas" aria-hidden="true"></div>
+<canvas id="snow" aria-hidden="true"></canvas>
 <div class="page"><div class="wrap">
   <header>
     <div class="brand">
@@ -648,6 +650,49 @@ ul.specs b { font-family: var(--pixel); font-weight: 400; font-size: 1.4rem; let
   }
   check();
   window.addEventListener('scroll', check, { passive: true });
+})();
+
+// SNOWFALL (temporary): gentle falling snow; does nothing after Christmas Day 2026. Delete this block and <canvas id="snow"> to remove.
+(function () {
+  var cv = document.getElementById('snow');
+  if (!cv) return;
+  var off = new Date() >= new Date(2026, 11, 26) || (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
+  if (off) { cv.remove(); return; }
+  var ctx = cv.getContext('2d'), w = 0, h = 0, dpr = 1, flakes = [], raf = 0, t = 0;
+  function size() {
+    dpr = Math.min(window.devicePixelRatio || 1, 2);
+    w = window.innerWidth; h = window.innerHeight;
+    cv.width = w * dpr; cv.height = h * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    var n = Math.round(Math.min(130, Math.max(45, w * h / 11000)));
+    while (flakes.length < n) flakes.push(make(true));
+    flakes.length = n;
+  }
+  function make(anywhere) {
+    var r = Math.random();
+    var z = r < .6 ? 0 : r < .9 ? 1 : 2;           // far / mid / near
+    return { x: Math.random() * w, y: anywhere ? Math.random() * h : -10, z: z,
+      r: [1.3, 2.2, 3.4][z] * (.8 + Math.random() * .5), v: [28, 48, 75][z] * (.8 + Math.random() * .4),
+      a: [.45, .7, .9][z], ph: Math.random() * 6.28, sw: 8 + Math.random() * 18 };
+  }
+  var last = 0;
+  function frame(ts) {
+    raf = requestAnimationFrame(frame);
+    var dt = Math.min(.05, (ts - last) / 1000 || .016); last = ts; t += dt;
+    ctx.clearRect(0, 0, w, h);
+    for (var i = 0; i < flakes.length; i++) {
+      var f = flakes[i];
+      f.y += f.v * dt; f.x += Math.sin(t * .8 + f.ph) * f.sw * dt;
+      if (f.y > h + 10) { flakes[i] = f = make(false); }
+      if (f.x < -10) f.x = w + 10; else if (f.x > w + 10) f.x = -10;
+      ctx.globalAlpha = f.a; ctx.fillStyle = '#fff';
+      ctx.beginPath(); ctx.arc(f.x, f.y, f.r, 0, 6.2832); ctx.fill();
+    }
+  }
+  function start() { if (!raf) { last = performance.now(); raf = requestAnimationFrame(frame); } }
+  function stop() { cancelAnimationFrame(raf); raf = 0; }
+  document.addEventListener('visibilitychange', function () { document.hidden ? stop() : start(); });
+  window.addEventListener('resize', size);
+  size(); start();
 })();
 
 // XMAS-LIGHTS (temporary): draws the string of lights; does nothing after Christmas Day 2026.
