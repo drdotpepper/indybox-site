@@ -20,7 +20,7 @@
 @font-face { font-family: 'Titan One'; font-style: normal; font-weight: 400; font-display: swap; src: url(fonts/titan-one-latin-400-normal.woff2) format('woff2'); }
 /* XMAS-LIGHTS (temporary): string of lights across the top. Switches itself off after 25 Dec 2026; delete this block, the xmas-lights JS block and #xmas to remove it earlier. */
 #xmas { position: fixed; top: 0; left: 0; width: 100%; height: 64px; z-index: 9999; pointer-events: none; overflow: hidden; }
-#snowbtn { position: fixed; left: 14px; bottom: calc(14px + env(safe-area-inset-bottom)); z-index: 9998; font: italic 900 .8rem 'Rubik', 'Arial Black', Impact, sans-serif; text-transform: uppercase; color: #fff; background: rgba(0,0,0,.55); border: 1.5px solid rgba(255,255,255,.7); border-radius: 12px; padding: 10px 14px; cursor: pointer; -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
+#snowbtn { position: fixed; left: 14px; bottom: calc(40px + env(safe-area-inset-bottom)); z-index: 9998; font: italic 900 .8rem 'Rubik', 'Arial Black', Impact, sans-serif; text-transform: uppercase; color: #fff; background: rgba(0,0,0,.55); border: 1.5px solid rgba(255,255,255,.7); border-radius: 12px; padding: 10px 14px; cursor: pointer; -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
 #snowbtn::before { content: '\2744  '; }
 @media (hover: hover) and (pointer: fine) { #snowbtn { display: none; } }
 #snow { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 9998; pointer-events: none; }
@@ -662,9 +662,12 @@ ul.specs b { font-family: var(--pixel); font-weight: 400; font-size: 1.4rem; let
   var off = new Date() >= new Date(2026, 11, 26) || (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
   if (off) { cv.remove(); return; }
   var ctx = cv.getContext('2d'), w = 0, h = 0, dpr = 1, flakes = [], raf = 0, t = 0;
+  var CW = 4, H = new Float32Array(0), SM = new Float32Array(0), cap = 20;   // settled snow: height of the pile in each 4px column
   function size() {
     dpr = Math.min(window.devicePixelRatio || 1, 2);
-    w = window.innerWidth; h = window.innerHeight;
+    var oldw = w; w = window.innerWidth; h = window.innerHeight;
+    cap = w < 600 ? 14 : 22;
+    if (w !== oldw) { var nc = Math.ceil(w / CW) + 2; H = new Float32Array(nc).fill(3); SM = new Float32Array(nc); }
     cv.width = w * dpr; cv.height = h * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     var n = Math.round(Math.min(130, Math.max(45, w * h / 11000)));
     while (flakes.length < n) flakes.push(make(true));
@@ -685,9 +688,18 @@ ul.specs b { font-family: var(--pixel); font-weight: 400; font-size: 1.4rem; let
       f.bx += (Math.random() - .5) * 2 * k;
       f.by += (Math.random() * -1.1 + .15) * k;
     }
+    var S = 0, nc = H.length; for (var c = 0; c < nc; c++) S += H[c];
+    if (S > 4) {                                   // lift the settled snow back into the air
+      var N = Math.min(110, Math.round(25 + S / nc * 6)), dhe = Math.min(3, S / (4 * N));
+      for (var m = 0; m < N; m++) {
+        var cc = (Math.random() * nc) | 0, g2 = make(false); g2.x = cc * CW; g2.y = h - H[cc] - Math.random() * 6;
+        g2.extra = true; g2.dh = dhe; g2.v *= 1.5; g2.bx = (Math.random() - .5) * power * 1.3; g2.by = -(.3 + Math.random() * .9) * power; flakes.push(g2);
+      }
+      H.fill(0);
+    }
     var extra = 0; for (var j = 0; j < flakes.length; j++) if (flakes[j].extra) extra++;
     if (extra < 90) for (var n = 0; n < 30; n++) {
-      var g = make(true); g.extra = true; g.bx = (Math.random() - .5) * power * 1.6; g.by = -Math.random() * power; flakes.push(g);
+      var g = make(true); g.extra = true; g.dh = 0; g.bx = (Math.random() - .5) * power * 1.6; g.by = -Math.random() * power; flakes.push(g);
     }
   }
   var px = null, py = 0, pz = 0, lastKick = 0;
@@ -730,11 +742,28 @@ ul.specs b { font-family: var(--pixel); font-weight: 400; font-size: 1.4rem; let
     raf = requestAnimationFrame(frame);
     var dt = Math.min(.05, (ts - last) / 1000 || .016); last = ts; t += dt;
     ctx.clearRect(0, 0, w, h);
+    // settled snow along the bottom of the screen
+    var nc = H.length, any = false;
+    for (var c = 0; c < nc; c++) { SM[c] = (H[Math.max(0, c - 2)] + H[Math.max(0, c - 1)] * 2 + H[c] * 3 + H[Math.min(nc - 1, c + 1)] * 2 + H[Math.min(nc - 1, c + 2)]) / 9; if (SM[c] > .3) any = true; }
+    if (any) {
+      ctx.globalAlpha = 1;
+      var gr = ctx.createLinearGradient(0, h - cap - 4, 0, h); gr.addColorStop(0, '#ffffff'); gr.addColorStop(1, '#cfd9ea');
+      ctx.fillStyle = gr; ctx.beginPath(); ctx.moveTo(0, h);
+      for (var c2 = 0; c2 < nc; c2++) ctx.lineTo(c2 * CW, h - SM[c2]);
+      ctx.lineTo(nc * CW, h); ctx.closePath(); ctx.fill();
+    }
     for (var i = 0; i < flakes.length; i++) {
       var f = flakes[i];
       var damp = Math.exp(-dt * 1.15); f.bx *= damp; f.by *= damp;
       f.y += (f.v + f.by) * dt; f.x += (Math.sin(t * .8 + f.ph) * f.sw + f.bx) * dt;
-      if (f.y > h + 10 || (f.y < -h && f.by < 0)) { if (f.extra) { flakes.splice(i, 1); i--; continue; } flakes[i] = f = make(false); }
+      var col = Math.max(0, Math.min(H.length - 1, (f.x / CW) | 0));
+      if (f.y + f.r * .5 >= h - H[col] || f.y > h + 10 || (f.y < -h && f.by < 0)) {
+        if (f.y > -h * .5 && f.y < h + 10) {          // landed: add to the pile
+          var dh = f.extra ? f.dh : 3;
+          if (dh > 0) for (var k = -3; k <= 3; k++) { var cj = col + k; if (cj >= 0 && cj < H.length) H[cj] = Math.min(cap, H[cj] + dh * (1 - Math.abs(k) / 4)); }
+        }
+        if (f.extra) { flakes.splice(i, 1); i--; continue; } flakes[i] = f = make(false);
+      }
       if (f.x < -10) f.x = w + 10; else if (f.x > w + 10) f.x = -10;
       ctx.globalAlpha = f.a; ctx.fillStyle = '#fff';
       ctx.beginPath(); ctx.arc(f.x, f.y, f.r, 0, 6.2832); ctx.fill();
