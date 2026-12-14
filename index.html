@@ -693,7 +693,7 @@ ul.specs b { font-family: var(--pixel); font-weight: 400; font-size: 1.4rem; let
   var px = null, py = 0, pz = 0, lastKick = 0;
   function onMotion(ev) {
     var a = ev.accelerationIncludingGravity; if (!a || a.x == null) return;
-    if (btn) { btn.remove(); btn = null; }
+    drop();
     if (px !== null) {
       var d = Math.sqrt((a.x - px) * (a.x - px) + (a.y - py) * (a.y - py) + (a.z - pz) * (a.z - pz));
       var now = performance.now();
@@ -702,16 +702,27 @@ ul.specs b { font-family: var(--pixel); font-weight: 400; font-size: 1.4rem; let
     px = a.x; py = a.y; pz = a.z;
   }
   var DM = window.DeviceMotionEvent, btn = null;
-  if (DM && ('ontouchstart' in window)) {
-    window.addEventListener('devicemotion', onMotion);          // Android etc: works straight away
-    if (typeof DM.requestPermission === 'function') {
-      // iPhone/iPad need a tap to allow motion, so show a small button until motion data starts arriving.
-      btn = document.createElement('button');
-      btn.id = 'snowbtn'; btn.type = 'button'; btn.textContent = 'Shake the snow';
-      btn.addEventListener('click', function () {
-        DM.requestPermission().then(function (r) { if (r === 'granted') window.addEventListener('devicemotion', onMotion); if (btn) { btn.remove(); btn = null; } }).catch(function () { if (btn) { btn.remove(); btn = null; } });
-      });
-      document.body.appendChild(btn);
+  function drop() { if (btn) { btn.remove(); btn = null; } }
+  function stirMode() {                       // no motion sensor available: tap to stir the snow instead
+    if (!btn) return;
+    btn.textContent = 'Stir the snow'; btn.onclick = function () { kick(34); };
+  }
+  if ('ontouchstart' in window) {
+    btn = document.createElement('button'); btn.id = 'snowbtn'; btn.type = 'button'; btn.textContent = 'Shake the snow';
+    document.body.appendChild(btn);
+    if (!DM) { stirMode(); }
+    else {
+      window.addEventListener('devicemotion', onMotion);          // Android etc: works straight away, button disappears
+      if (typeof DM.requestPermission === 'function') {
+        btn.onclick = function () {                               // iPhone/iPad: motion needs a tap to allow it
+          DM.requestPermission().then(function (r) {
+            if (r !== 'granted') { stirMode(); return; }
+            window.addEventListener('devicemotion', onMotion);
+            if (btn) btn.textContent = 'Now shake your phone';
+            setTimeout(stirMode, 3000);                           // no motion data arrived (e.g. some in-app browsers)
+          }).catch(stirMode);
+        };
+      } else { setTimeout(stirMode, 3500); }
     }
   }
   var last = 0;
