@@ -659,7 +659,7 @@ ul.specs b { font-family: var(--pixel); font-weight: 400; font-size: 1.4rem; let
 (function () {
   var cv = document.getElementById('snow');
   if (!cv) return;
-  var off = new Date() >= new Date(2026, 11, 26) || (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
+  var off = new Date() >= new Date(2026, 11, 26) || (window.matchMedia && (matchMedia('(prefers-reduced-motion: reduce)').matches || matchMedia('(hover: hover) and (pointer: fine)').matches));   // phones/tablets only: no snow on desktop
   if (off) { cv.remove(); return; }
   var ctx = cv.getContext('2d'), w = 0, h = 0, dpr = 1, flakes = [], raf = 0, t = 0;
   var CW = 4, H = new Float32Array(0), SM = new Float32Array(0), cap = 20;   // settled snow: height of the pile in each 4px column
